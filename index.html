@@ -3,88 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HearTrack | Audio Test</title>
+    <title>HearTrack | CSART</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="container">
-        <h1>HearTrack</h1>
-        <p class="description">  ابزار ثبت زمان رویدادهای صوتی </p>
+        <header class="page-header">
+            <h1>HearTrack</h1>
+            <p class="description">آزمون زمان واکنش ساده شنیداری (CSART)</p>
+        </header>
 
-        <section class="upload-section">
+        <section id="setupSection">
+            <section class="upload-section panel">
+                <label for="audioFile">فایل صوتی واکه /ɑː/ (WAV یا MP3)</label>
+                <div class="file-controls">
+                    <input type="file" id="audioFile" accept=".wav,.mp3,audio/wav,audio/mpeg">
+                    <button id="previewButton" type="button" disabled>پخش آزمایشی</button>
+                </div>
+                <p id="fileName" class="muted">هنوز فایلی انتخاب نشده است.</p>
+                <p id="audioStatus" class="muted" role="status">ابتدا یک فایل انتخاب کنید.</p>
+            </section>
 
-            <label for="audioFile"> انتخاب فایل صوتی </label>
+            <section class="settings-section panel">
+                <h2>تنظیمات آزمون</h2>
 
-            <input type="file" id="audioFile" accept=".mp3,audio/mpeg" >
+                <div class="settings-grid">
+                    <div class="field field-full">
+                        <label for="participantId">کد شرکت‌کننده</label>
+                        <input type="text" id="participantId" autocomplete="off" placeholder="مثلاً P001">
+                    </div>
 
-            <p id="fileName"> هنوز فایلی انتخاب نشده است. </p>
+                    <div class="field">
+                        <label for="trialCount">تعداد کوشش‌ها</label>
+                        <input type="number" id="trialCount" value="25" min="1" step="1">
+                    </div>
 
+                    <div class="field">
+                        <label for="vowelDuration">مدت پخش واکه (ثانیه)</label>
+                        <input type="number" id="vowelDuration" value="1" min="0.1" step="0.1">
+                    </div>
+
+                    <div class="field">
+                        <label for="minNoiseDuration">حداقل مدت نویز (ثانیه)</label>
+                        <input type="number" id="minNoiseDuration" value="2" min="0.1" step="0.1">
+                    </div>
+
+                    <div class="field">
+                        <label for="maxNoiseDuration">حداکثر مدت نویز (ثانیه)</label>
+                        <input type="number" id="maxNoiseDuration" value="5" min="0.1" step="0.1">
+                    </div>
+
+                    <div class="field field-full">
+                        <label for="lateWindow">بازه مجاز پاسخ تأخیری پس از پایان واکه (ثانیه)</label>
+                        <input type="number" id="lateWindow" value="1" min="0" step="0.1">
+                    </div>
+
+                    <div class="field">
+                        <label for="noiseGain">شدت نویز (۰ تا ۱)</label>
+                        <input type="number" id="noiseGain" value="0.3" min="0" max="1" step="0.05">
+                    </div>
+
+                    <div class="field">
+                        <label for="vowelGain">شدت واکه (۰ تا ۱)</label>
+                        <input type="number" id="vowelGain" value="0.8" min="0" max="1" step="0.05">
+                    </div>
+
+                    <div class="field">
+                        <label for="startTimeInput">زمان شروع فایل واکه (ثانیه)</label>
+                        <input type="number" id="startTimeInput" value="0" min="0" step="0.1">
+                    </div>
+
+                    <div class="field">
+                        <label for="audioChannel">کانال صوتی</label>
+                        <select id="audioChannel">
+                            <option value="both">هر دو گوش</option>
+                            <option value="left">گوش چپ</option>
+                            <option value="right">گوش راست</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="instructions-section panel">
+                <h2>دستورالعمل شرکت‌کننده</h2>
+                <p>
+                    ابتدا نویز شنیده می‌شود. به‌محض شنیدن صدای «آآآ»، هرچه سریع‌تر
+                    دکمه بزرگ پاسخ را بزنید یا کلید Space را فشار دهید.
+                    هنگام پخش نویز پاسخ ندهید.
+                </p>
+            </section>
+
+            <div class="start-row">
+                <button class="primary-button" id="startButton" type="button" disabled>شروع آزمون</button>
+            </div>
+            <p id="message" class="message" role="status"></p>
+            <p class="hint research-note">
+                این آزمون به‌تنهایی یک ابزار تشخیصی یا آزمون استانداردشده نیست.
+                پیش از استفاده پژوهشی، تأخیر سخت‌افزاری پخش صدا و ثبت پاسخ را روی همان دستگاه بررسی کنید
+                و شرایط اجرا را برای همه شرکت‌کنندگان یکسان نگه دارید.
+            </p>
         </section>
 
-        <section class="player-section">
-            <audio id="audioPlayer" preload="metadata"></audio>
-            <p id="audioStatus"> ابتدا یک فایل انتخاب کنید.  </p>
+        <section id="testSection" hidden>
+            <div class="test-status panel">
+                <div><span id="trialNumber">کوشش ۰ از ۰</span></div>
+                <div><span id="remainingTrials">باقی‌مانده: ۰</span></div>
+                <div><span id="elapsedTime">00:00.000</span></div>
+            </div>
+
+            <p id="testMessage" class="test-message" role="status">آماده‌سازی…</p>
+
+            <button id="responseButton" class="response-button" type="button">
+                پاسخ<br><span>Space</span>
+            </button>
+
+            <div class="test-controls">
+                <button id="stopButton" type="button">پایان آزمون و مشاهده نتایج</button>
+            </div>
         </section>
 
-        <section class="start-time-section">
-            <label for="startTimeInput">زمان شروع فایل (ثانیه):</label>
+        <section id="resultsSection" hidden>
+            <section class="result-section panel">
+                <h2>نتایج آزمون</h2>
+                <div class="table-wrapper">
+                    <table id="summaryTable">
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
 
-            <input
-                type="number"
-                id="startTimeInput"
-                value="0"
-                min="0"
-                step="0.1"
-                placeholder="مثلاً 90"
-            >
-        </section>
+            <section class="result-section panel">
+                <h2>جزئیات پاسخ‌ها</h2>
+                <div class="table-wrapper">
+                    <table id="eventsTable">
+                        <thead>
+                            <tr>
+                                <th>شماره</th>
+                                <th>کانال</th>
+                                <th>زمان پاسخ</th>
+                                <th>مرحله</th>
+                                <th>طبقه‌بندی</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
 
-        <section class="timer-section">
-
-            <p>زمان سپری‌شده</p>
-            <div id="timer"> 00:00.000 </div>
-
-        </section>
-
-        <div class="audio-channel">
-            <label for="audioChannel">Audio Channel:</label>
-
-            <select id="audioChannel">
-                <option value="both">Both Ears</option>
-                <option value="left">Left Ear</option>
-                <option value="right">Right Ear</option>
-            </select>
-        </div>
-
-        <div class="controls">
-            <button id="startButton">Start</button>
-            <button id="markButton" disabled>Mark Time</button>
-            <button id="stopButton" disabled>Stop</button>
-            <button id="resumeButton" disabled>Resume</button>
-            <button id="resetButton" disabled>Reset</button>
-        </div>
-
-        <div class="lap-table-container">
-            <table id="lapTable">
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Audio Channel</th>
-                        <th>Recorded Time</th>
-                    </tr>
-                </thead>
-                <tbody id="lapTableBody"></tbody>
-            </table>
-        </div>
-
-        <section class="result-section">
-            <h2>نتایج آزمایش</h2>
-
-            <p>میانگین زمان گوش چپ: <span id="leftAverage">--</span></p>
-
-            <p>میانگین زمان گوش راست: <span id="rightAverage">--</span></p>
-            <p>میانگین زمان هردو گوش: <span id="bothAverage">--</span></p>
-
+            <div class="download-controls">
+                <button class="primary-button" id="downloadTrialsButton" type="button">دانلود CSV کوشش‌ها</button>
+                <button id="downloadEventsButton" type="button">دانلود CSV رویدادها</button>
+                <button id="newTestButton" type="button">آزمون جدید</button>
+            </div>
+            <p id="downloadMessage" class="hint" role="status"></p>
         </section>
     </main>
 
